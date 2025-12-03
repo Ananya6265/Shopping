@@ -6,7 +6,6 @@ function Cart() {
     <>
 
       <div className="row p-4">
-        {/* Left Side – Cart Table */}
         <div className="col-lg-8">
           <h2
             className="fw-bold text-success mt-3 text-center"

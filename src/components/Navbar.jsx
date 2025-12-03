@@ -1,6 +1,15 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Navbar() {
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+
+  const handleLogout = () => {
+    localStorage.removeItem("token"); 
+    localStorage.removeItem("user");   
+    navigate("/");
+  };
+
   return (
     <nav
       className="navbar navbar-expand-lg shadow-sm px-4 py-3"
@@ -11,20 +20,18 @@ export default function Navbar() {
         zIndex: 1000,
       }}
     >
-      {/* Logo */}
       <Link
         className="navbar-brand fw-bold fs-2"
         to="/"
-        style={{ 
+        style={{
           color: "#ffffff",
           letterSpacing: "1px",
-          textShadow: "1px 1px 3px rgba(0,0,0,0.2)"
+          textShadow: "1px 1px 3px rgba(0,0,0,0.2)",
         }}
       >
         Raynott Decmart
       </Link>
 
-      {/* Mobile Toggle */}
       <button
         className="navbar-toggler"
         type="button"
@@ -34,20 +41,13 @@ export default function Navbar() {
         <span className="navbar-toggler-icon"></span>
       </button>
 
-      {/* Nav Items */}
       <div className="collapse navbar-collapse" id="navbarNav">
         <ul className="navbar-nav ms-auto fs-5 gap-3">
-
           <li className="nav-item">
             <Link
               className="nav-link"
               to="/"
-              style={{
-                transition: "0.3s",
-                color: "#ffffff",
-              }}
-              onMouseOver={(e) => (e.target.style.color = "#4C6EF5")}
-              onMouseOut={(e) => (e.target.style.color = "#ffffff")}
+              style={{ transition: "0.3s", color: "#ffffff" }}
             >
               Home
             </Link>
@@ -57,12 +57,7 @@ export default function Navbar() {
             <Link
               className="nav-link"
               to="/products"
-              style={{ 
-                transition: "0.3s",
-                color: "#ffffff",
-              }}
-              onMouseOver={(e) => (e.target.style.color = "#4C6EF5")}
-              onMouseOut={(e) => (e.target.style.color = "#ffffff")}
+              style={{ transition: "0.3s", color: "#ffffff" }}
             >
               Products
             </Link>
@@ -72,45 +67,50 @@ export default function Navbar() {
             <Link
               className="nav-link"
               to="/cart"
-              style={{ 
-                transition: "0.3s",
-                color: "#ffffff",
-              }}
-              onMouseOver={(e) => (e.target.style.color = "#4C6EF5")}
-              onMouseOut={(e) => (e.target.style.color = "#ffffff")}
+              style={{ transition: "0.3s", color: "#ffffff" }}
             >
               Cart
             </Link>
           </li>
 
-          {/* Login Button */}
-          <li className="nav-item">
-            <Link
-              className="btn px-4 py-2"
-              to="/login"
-              style={{
-                background: "#ffffff",
-                color: "#ff6b81",
-                borderRadius: "30px",
-                fontWeight: "bold",
-                transition: "0.3s",
-                boxShadow: "0 3px 8px rgba(0,0,0,0.2)",
-              }}
-              onMouseOver={(e) => {
-                e.target.style.background = "#ffd1d9";
-                e.target.style.color = "#d6336c";
-                e.target.style.boxShadow = "0 4px 12px rgba(0,0,0,0.25)";
-              }}
-              onMouseOut={(e) => {
-                e.target.style.background = "#ffffff";
-                e.target.style.color = "#ff6b81";
-                e.target.style.boxShadow = "0 3px 8px rgba(0,0,0,0.2)";
-              }}
-            >
-              Login
-            </Link>
-          </li>
+          {!token && (
+            <li className="nav-item">
+              <Link
+                className="btn px-4 py-2"
+                to="/"
+                style={{
+                  background: "#ffffff",
+                  color: "#ff6b81",
+                  borderRadius: "30px",
+                  fontWeight: "bold",
+                  transition: "0.3s",
+                  boxShadow: "0 3px 8px rgba(0,0,0,0.2)",
+                }}
+              >
+                Login
+              </Link>
+            </li>
+          )}
 
+          {token && (
+            <li className="nav-item">
+              <button
+                onClick={handleLogout}
+                className="btn px-4 py-2"
+                style={{
+                  background: "#ffffff",
+                  color: "red",
+                  borderRadius: "30px",
+                  fontWeight: "bold",
+                  transition: "0.3s",
+                  boxShadow: "0 3px 8px rgba(0,0,0,0.2)",
+                  border: "none",
+                }}
+              >
+                Logout
+              </button>
+            </li>
+          )}
         </ul>
       </div>
     </nav>

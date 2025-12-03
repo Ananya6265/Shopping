@@ -1,37 +1,36 @@
 import commonAPI from "./commonAPI";
+import SERVER_URL from "./serverUrl";
 
-// -------- AUTH APIs --------
-export const registerAPI = (data) =>
-  commonAPI("POST", "/auth/register", data);
+export const registerAPI = (reqBody) =>
+  commonAPI("POST", `${SERVER_URL}/auth/register`, reqBody);
 
-export const loginAPI = (data) =>
-  commonAPI("POST", "/auth/login", data);
+export const loginAPI = (reqBody) =>
+  commonAPI("POST", `${SERVER_URL}/auth/login`, reqBody);
 
-// -------- PRODUCT APIs --------
 export const getProductsAPI = () =>
-  commonAPI("GET", "/products");
+  commonAPI("GET", `${SERVER_URL}/products`);
 
-export const getProductByIdAPI = (id) =>
-  commonAPI("GET", `/products/${id}`);
-
-export const createProductAPI = (data) =>
-  commonAPI("POST", "/products", data);
+export const addProductAPI = (data) =>
+  commonAPI("POST", `${SERVER_URL}/products`, data, true);
 
 export const updateProductAPI = (id, data) =>
-  commonAPI("PUT", `/products/${id}`, data);
+  commonAPI("PUT", `${SERVER_URL}/products/${id}`, data, true);
 
 export const deleteProductAPI = (id) =>
-  commonAPI("DELETE", `/products/${id}`);
+  commonAPI("DELETE", `${SERVER_URL}/products/${id}`, null, true);
 
-// -------- CART APIs --------
+
+export const getProductByIdAPI = (id) =>
+  commonAPI("GET", `${SERVER_URL}/products/${id}`);
+
 export const addToCartAPI = (product) =>
-  commonAPI("POST", "/cart/add", product);
+  commonAPI("POST", `${SERVER_URL}/cart/add`, product, true);
 
 export const getCartAPI = () =>
-  commonAPI("GET", "/cart");
+  commonAPI("GET", `${SERVER_URL}/cart`, null, true);
 
-export const removeCartItemAPI = (id) =>
-  commonAPI("DELETE", `/cart/remove/${id}`);
+export const removeCartItemAPI = (productId) =>
+  commonAPI("DELETE", `${SERVER_URL}/cart/remove/${productId}`, null, true);
 
 export const clearCartAPI = () =>
-  commonAPI("DELETE", "/cart/clear");
+  commonAPI("DELETE", `${SERVER_URL}/cart/clear`, null, true);

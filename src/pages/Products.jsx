@@ -3,19 +3,15 @@ import { ProductContext } from "../Context/ProductContext";
 import ProductCard from "../components/ProductCard";
 
 export default function Products() {
-  const { products } = useContext(ProductContext);
+  const { products, loading, error } = useContext(ProductContext);
+
+  if (loading) return <p className="text-center text-white mt-5">Loading...</p>;
+  if (error) return <p className="text-center text-danger mt-5">{error}</p>;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        paddingTop: "50px",
-        paddingBottom: "50px",
-      }}
-    >
+    <div style={{ minHeight: "100vh", padding: "50px 0" }}>
       <div className="container">
         <h2 className="fw-bold mb-4 text-white text-center">All Products</h2>
-
         <div className="row g-4">
           {products.length === 0 ? (
             <p className="text-center text-white">No products found</p>

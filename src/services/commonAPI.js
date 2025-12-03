@@ -1,28 +1,32 @@
 import axios from "axios";
-import SERVER_URL from "./serverUrl";
 
-const getToken = () => {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+const commonAPI = async (httpMethod, url, reqBody = null, auth = false, extraHeaders = {}) => {
+  const defaultHeaders = {
+    "Content-Type": "application/json",
+  };
 
-const commonAPI = async (method, url, body, headers = {}) => {
+  if (auth) {
+    const token = localStorage.getItem("token");
+    if (token) {
+      defaultHeaders["Authorization"] = `Bearer ${token}`;
+    }
+  }
+
+  const headers = { ...defaultHeaders, ...extraHeaders };
+
   try {
     const response = await axios({
-      method,
-      url: `${SERVER_URL}${url}`,
-      data: body,
-      headers: {
-        "Content-Type": "application/json",
-        ...getToken(),
-        ...headers,
-      },
+      method: httpMethod,
+      url,
+      data: reqBody,
+      headers,
     });
 
     return response.data;
-  } catch (err) {
-    console.error("API Error:", err.response?.data || err.message);
-    throw err;
+  } catch (error) {
+    console.error("API error:", error);
+
+    throw error.response ? error.response.data : error;
   }
 };
 

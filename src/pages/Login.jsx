@@ -1,56 +1,85 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loginAPI, registerAPI } from "../services/allAPI";
+import { toast } from "react-toastify";
 
-export default function Login({ insideRegister }) {
-  const navigate = useNavigate();
+export default function Login() {
+  const nav = useNavigate();
+  const location = useLocation();
+  const insideRegister = location.pathname === "/register";
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const handleRegister = async (e) => {
+  e.preventDefault();
 
- const handleSubmit = async () => {
+  if (!name || !email || !password) {
+    toast.error("All fields are required");
+    return;
+  }
+
+  const reqBody = { name, email, password };
+
   try {
-    const { name, email, password } = formData;
+    setLoading(true);
+    const result = await registerAPI(reqBody);
+    console.log("REGISTER RESULT:", result);
 
-    let response;
-
-    if (insideRegister) {
-      // REGISTER
-      response = await registerAPI({ name, email, password });
+    if (result?.message === "User registered successfully") {
+      toast.success("Registration Successful!");
+      nav("/login");
     } else {
-      // LOGIN
-      response = await loginAPI({ email, password });
+      toast.error(result?.message || "Registration failed");
     }
-
-    const user = response.user || response.data?.user;
-    const token = response.token || response.data?.token;
-
-    if (!user) {
-      alert("Invalid server response");
-      return;
-    }
-
-    localStorage.setItem("token", token);
-    localStorage.setItem("role", user.role);
-
-    if (user.role === "admin") {
-      navigate("/admin");
-    } else {
-      navigate("/products");
-    }
-
   } catch (err) {
-    alert(err.response?.data?.msg || "Server Error");
+    toast.error(
+      err?.response?.data?.message || err?.message || "Something went wrong"
+    );
+  } finally {
+    setLoading(false);
   }
 };
 
+ const handleLogin = async (e) => {
+  e.preventDefault();
+
+  if (!email || !password) {
+    toast.error("Please enter email and password");
+    return;
+  }
+
+  const reqBody = { email, password };
+
+  try {
+    setLoading(true);
+    const result = await loginAPI(reqBody);
+    console.log("LOGIN RESULT:", result);
+
+    if (result?.token) {
+      localStorage.setItem("token", result.token);
+      localStorage.setItem("user", JSON.stringify(result.user));
+
+      toast.success(result.message || "Login Successful!"); 
+
+      if (result.user.role === "admin") {
+        nav("/admin");
+      } else {
+        nav("/");
+      }
+    } else {
+      toast.error(result?.message || "Invalid Credentials");
+    }
+  } catch (err) {
+    toast.error(
+      err?.response?.data?.message || err?.message || "Something went wrong"
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div
@@ -75,7 +104,7 @@ export default function Login({ insideRegister }) {
         <h2
           className="text-center fw-bold mb-4"
           style={{
-            color: "#e85656",
+            color: "#f22484ff",
             fontSize: "28px",
             letterSpacing: "1px",
           }}
@@ -83,67 +112,73 @@ export default function Login({ insideRegister }) {
           {insideRegister ? "Create Account" : "Welcome"}
         </h2>
 
-        {/* FORM */}
-        {insideRegister && (
-          <input
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            onChange={handleChange}
-            className="form-control mb-3"
-          />
-        )}
-
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          onChange={handleChange}
-          className="form-control mb-3"
-        />
-
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          onChange={handleChange}
-          className="form-control mb-3"
-        />
-
-        <button
-          className="btn w-100"
-          style={{
-            background: "#e85656",
-            color: "white",
-            borderRadius: "10px",
-            padding: "12px",
-            fontSize: "17px",
-            fontWeight: "600",
-          }}
-          onClick={handleSubmit}
-        >
-          {insideRegister ? "Sign Up" : "Login"}
-        </button>
-
-        <p className="text-center mt-3" style={{ fontSize: "15px" }}>
-          {insideRegister ? (
-            <>
-              Already have an account?
-              <Link to="/login" style={{ color: "#e85656" }}>
-                {" "}
-                Login
-              </Link>
-            </>
-          ) : (
-            <>
-              Don’t have an account?
-              <Link to="/register" style={{ color: "#e85656" }}>
-                {" "}
-                Register
-              </Link>
-            </>
+        <form onSubmit={insideRegister ? handleRegister : handleLogin}>
+          {insideRegister && (
+            <input
+              type="text"
+              placeholder="Username"
+              className="form-control mb-3"
+              style={{ padding: "12px", borderRadius: "12px" }}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           )}
-        </p>
+
+          <input
+            type="email"
+            placeholder="Email Address"
+            className="form-control mb-3"
+            style={{ padding: "12px", borderRadius: "12px" }}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            className="form-control mb-3"
+            style={{ padding: "12px", borderRadius: "12px" }}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button
+            type="submit"
+            className="btn w-100 fw-bold"
+            style={{
+              background: "linear-gradient(135deg, #f76daeff, #f3b4d9ff)",
+              color: "#ea043dff",
+              borderRadius: "14px",
+              padding: "12px",
+              fontSize: "18px",
+            }}
+            disabled={loading}
+          >
+            {loading ? "Processing..." : insideRegister ? "Sign Up" : "Login"}
+          </button>
+
+          <p className="text-center mt-4" style={{ color: "#444" }}>
+            {insideRegister ? (
+              <>
+                Already have an account?{" "}
+                <Link to="/login" className="fw-bold" style={{ color: "#e85656" }}>
+                  Login
+                </Link>
+              </>
+            ) : (
+              <>
+                Don’t have an account?{" "}
+                <Link
+                  to="/register"
+                  className="fw-bold"
+                  style={{ color: "#e85656" }}
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </p>
+        </form>
       </div>
     </div>
   );

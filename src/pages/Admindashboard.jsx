@@ -1,8 +1,8 @@
-import React, { useState, useContext } from "react";
-import axios from "axios";
+import React, { useState, useContext, useEffect } from "react";
 import { ProductContext } from "../Context/ProductContext";
+import { addProductAPI } from "../services/allAPI";
 
-function Admindashboard() {
+export default function Admindashboard() {
   const [product, setProduct] = useState({
     title: "",
     price: "",
@@ -12,123 +12,107 @@ function Admindashboard() {
     inventory: "",
   });
 
-  const { fetchProducts } = useContext(ProductContext);
+  const { products, fetchProducts, loading } = useContext(ProductContext);
 
+  // Load products on mount
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  // Handle form input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setProduct({ ...product, [name]: value });
   };
 
+  // Handle form submit
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
-      await axios.post("http://localhost:3000/products", product);
-      alert("Product added!");
-
-      fetchProducts(); // refresh home + products page
-
-      setProduct({
-        title: "",
-        price: "",
-        description: "",
-        category: "",
-        image: "",
-        inventory: "",
-      });
-
-    } catch (error) {
-      console.log(error);
-      alert("Failed to add product");
+      await addProductAPI(product);
+      alert("Product added successfully!");
+      fetchProducts(); // refresh product list
+      setProduct({ title: "", price: "", description: "", category: "", image: "", inventory: "" });
+    } catch (err) {
+      console.error(err);
+      alert(err?.response?.data?.msg || err?.message || "Failed to add product");
     }
   };
 
   return (
     <div style={styles.page}>
-      <div style={styles.card}>
-        <h2 style={styles.title}>Add New Product</h2>
+      <div style={styles.container}>
+        <div style={styles.card}>
+          <h2 style={styles.title}>Add New Product</h2>
 
-        <form onSubmit={handleSubmit} style={styles.form}>
+          <form onSubmit={handleSubmit} style={styles.form}>
+            <label style={styles.label}>Product Name</label>
+            <input type="text" name="title" placeholder="Product Title" value={product.title} onChange={handleChange} required />
 
-          <label style={styles.label}>Product Name</label>
-          <input
-            type="text"
-            name="title"
-            placeholder="Product Title"
-            value={product.title}
-            onChange={handleChange}
-            required
-          />
+            <label style={styles.label}>Price</label>
+            <input type="number" name="price" placeholder="Price" value={product.price} onChange={handleChange} required />
 
-          <label style={styles.label}>Price</label>
-          <input
-            type="number"
-            name="price"
-            placeholder="Price"
-            value={product.price}
-            onChange={handleChange}
-            required
-          />
+            <label style={styles.label}>Image URL</label>
+            <input type="text" name="image" placeholder="Image URL" value={product.image} onChange={handleChange} />
 
-          <label style={styles.label}>Image URL</label>
-          <input
-            type="text"
-            name="image"
-            placeholder="Image URL"
-            value={product.image}
-            onChange={handleChange}
-          />
+            <label style={styles.label}>Description</label>
+            <textarea name="description" placeholder="Description" value={product.description} onChange={handleChange} />
 
-          <label style={styles.label}>Description</label>
-          <textarea
-            name="description"
-            placeholder="Description"
-            value={product.description}
-            onChange={handleChange}
-          />
+            <label style={styles.label}>Category</label>
+            <input type="text" name="category" placeholder="Category" value={product.category} onChange={handleChange} />
 
-          <label style={styles.label}>Category</label>
-          <input
-            type="text"
-            name="category"
-            placeholder="Category"
-            value={product.category}
-            onChange={handleChange}
-          />
+            <label style={styles.label}>Stock</label>
+            <input type="number" name="inventory" placeholder="Inventory" value={product.inventory} onChange={handleChange} />
 
-          <label style={styles.label}>Stock</label>
-          <input
-            type="number"
-            name="inventory"
-            placeholder="Inventory"
-            value={product.inventory}
-            onChange={handleChange}
-          />
+            <button style={styles.button} type="submit">Add Product</button>
+          </form>
+        </div>
 
-          <button style={styles.button} type="submit">
-            Add Product
-          </button>
-
-        </form>
+        {/* Live product list */}
+        <div style={styles.productsList}>
+          <h3 style={{ color: "#333", marginBottom: "15px" }}>Product List</h3>
+          {loading ? (
+            <p>Loading products...</p>
+          ) : products.length === 0 ? (
+            <p>No products available.</p>
+          ) : (
+            products.map((item) => (
+              <div key={item._id} style={styles.productItem}>
+                <img
+                  src={item.image || item.images?.[0] || "https://placehold.co/300x300"}
+                  alt={item.title}
+                  style={styles.productImage}
+                />
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>₹{item.price}</p>
+                  <p>Stock: {item.inventory}</p>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-export default Admindashboard;
-
-// 🔥 ADD THIS (you forgot this part)
+// Styles
 const styles = {
   page: {
     minHeight: "100vh",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
     background: "#f5f7fa",
     padding: "20px",
   },
+  container: {
+    maxWidth: "1000px",
+    margin: "0 auto",
+    display: "flex",
+    gap: "30px",
+    flexWrap: "wrap",
+  },
   card: {
-    width: "420px",
+    flex: "1 1 400px",
     background: "#fff",
     padding: "30px",
     borderRadius: "12px",
@@ -158,5 +142,27 @@ const styles = {
     cursor: "pointer",
     transition: "0.2s",
     marginTop: "10px",
+  },
+  productsList: {
+    flex: "1 1 500px",
+    background: "#fff",
+    padding: "20px",
+    borderRadius: "12px",
+    boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
+    maxHeight: "80vh",
+    overflowY: "auto",
+  },
+  productItem: {
+    display: "flex",
+    alignItems: "center",
+    gap: "15px",
+    borderBottom: "1px solid #eee",
+    padding: "10px 0",
+  },
+  productImage: {
+    width: "60px",
+    height: "60px",
+    objectFit: "cover",
+    borderRadius: "8px",
   },
 };
